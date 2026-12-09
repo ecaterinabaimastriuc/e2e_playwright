@@ -3,8 +3,6 @@ import { Product } from '../data/products';
 import { BasePage } from './BasePage';
 import { MenuComponent } from './components/MenuComponent';
 
-export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
-
 export class InventoryPage extends BasePage {
   readonly menu: MenuComponent;
   readonly title: Locator;
@@ -33,8 +31,8 @@ export class InventoryPage extends BasePage {
     await this.page.getByTestId(`remove-${product.id}`).click();
   }
 
-  async sortBy(option: SortOption): Promise<void> {
-    await this.sortSelect.selectOption(option);
+  async sortBy(label: string): Promise<void> {
+    await this.sortSelect.selectOption({ label });
   }
 
   async getPrices(): Promise<number[]> {

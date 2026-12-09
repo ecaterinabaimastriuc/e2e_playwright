@@ -1,0 +1,44 @@
+import { createBdd } from 'playwright-bdd';
+import { env } from '../config/env';
+import { getUsername } from '../data/users';
+import { expect, test } from '../fixtures';
+
+const { Given, When, Then } = createBdd(test);
+
+const pageUrls: Record<string, string | RegExp> = {
+  login: '/',
+  inventory: /inventory\.html/,
+  'checkout step one': /checkout-step-one\.html/,
+  'checkout overview': /checkout-step-two\.html/,
+  'checkout complete': /checkout-complete\.html/,
+};
+
+Given('I am on the login page', async ({ loginPage }) => {
+  await loginPage.goto();
+});
+
+Given('I am logged in as the {string} user', async ({ loginPage, inventoryPage }, role: string) => {
+  await loginPage.goto();
+  await loginPage.login(getUsername(role), env.password);
+  await expect(inventoryPage.title).toHaveText('Products');
+});
+
+When('I open {string} directly', async ({ page }, path: string) => {
+  await page.goto(path);
+});
+
+Then('I should be on the {string} page', async ({ page }, name: string) => {
+  const url = pageUrls[name];
+  if (!url) {
+    throw new Error(`Unknown page "${name}". Known pages: ${Object.keys(pageUrls).join(', ')}`);
+  }
+  await expect(page).toHaveURL(url);
+});
+
+Then('I should not be on the {string} page', async ({ page }, name: string) => {
+  await expect(page).not.toHaveURL(pageUrls[name]);
+});
+
+Then('I should see the error {string}', async ({ loginPage }, message: string) => {
+  await expect(loginPage.error).toHaveText(message);
+});

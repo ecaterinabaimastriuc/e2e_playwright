@@ -5,3 +5,11 @@ export const products = {
 } as const;
 
 export type Product = (typeof products)[keyof typeof products];
+
+export function findProduct(name: string): Product {
+  const product = Object.values(products).find((item) => item.name === name);
+  if (!product) {
+    throw new Error(`Unknown product "${name}"`);
+  }
+  return product;
+}
