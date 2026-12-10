@@ -7,6 +7,7 @@
     "test": "bddgen && playwright test",
     "test:headed": "bddgen && playwright test --headed",
     "test:visual": "bddgen && playwright test --grep @visual",
+    "test:a11y": "bddgen && playwright test --grep @a11y",
     "test:update-snapshots": "bddgen && playwright test --grep @visual --update-snapshots",
     "test:desktop": "bddgen && playwright test --project=chromium --project=firefox --project=webkit",
     "test:mobile": "bddgen && playwright test --project=mobile-chrome --project=mobile-safari",
@@ -17,6 +18,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.0.0",
     "dotenv": "^18.0.10",
