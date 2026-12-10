@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { Product } from '../data/products';
 import { BasePage } from './BasePage';
 import { MenuComponent } from './components/MenuComponent';
@@ -25,10 +25,12 @@ export class InventoryPage extends BasePage {
 
   async addToCart(product: Product): Promise<void> {
     await this.page.getByTestId(`add-to-cart-${product.id}`).click();
+    await expect(this.page.getByTestId(`remove-${product.id}`)).toBeVisible();
   }
 
   async removeFromCart(product: Product): Promise<void> {
     await this.page.getByTestId(`remove-${product.id}`).click();
+    await expect(this.page.getByTestId(`add-to-cart-${product.id}`)).toBeVisible();
   }
 
   async sortBy(label: string): Promise<void> {

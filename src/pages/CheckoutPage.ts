@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export interface CustomerInfo {
@@ -34,9 +34,15 @@ export class CheckoutPage extends BasePage {
   }
 
   async fillCustomerInfo(info: CustomerInfo): Promise<void> {
-    await this.firstNameInput.fill(info.firstName);
-    await this.lastNameInput.fill(info.lastName);
-    await this.postalCodeInput.fill(info.postalCode);
+    // The form can re-render right after the first input, wiping it; retry until all values stick.
+    await expect(async () => {
+      await this.firstNameInput.fill(info.firstName);
+      await this.lastNameInput.fill(info.lastName);
+      await this.postalCodeInput.fill(info.postalCode);
+      await expect(this.firstNameInput).toHaveValue(info.firstName, { timeout: 500 });
+      await expect(this.lastNameInput).toHaveValue(info.lastName, { timeout: 500 });
+      await expect(this.postalCodeInput).toHaveValue(info.postalCode, { timeout: 500 });
+    }).toPass();
   }
 
   async continue(): Promise<void> {

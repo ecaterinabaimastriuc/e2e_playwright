@@ -6,6 +6,13 @@
     "bddgen": "bddgen",
     "test": "bddgen && playwright test",
     "test:headed": "bddgen && playwright test --headed",
+    "test:visual": "bddgen && playwright test --grep @visual",
+    "test:update-snapshots": "bddgen && playwright test --grep @visual --update-snapshots",
+    "test:desktop": "bddgen && playwright test --project=chromium --project=firefox --project=webkit",
+    "test:mobile": "bddgen && playwright test --project=mobile-chrome --project=mobile-safari",
+    "test:chromium": "bddgen && playwright test --project=chromium",
+    "test:firefox": "bddgen && playwright test --project=firefox",
+    "test:webkit": "bddgen && playwright test --project=webkit",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
   },
