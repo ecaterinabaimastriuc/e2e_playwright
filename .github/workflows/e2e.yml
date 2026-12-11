@@ -1,0 +1,71 @@
+name: E2E tests
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # 02:00 UTC every night, default branch only
+  workflow_dispatch:
+  push:
+    branches: [main, feature/github-actions-nightly]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_URL: ${{ vars.BASE_URL }}
+  STANDARD_USER: ${{ vars.STANDARD_USER }}
+  LOCKED_OUT_USER: ${{ vars.LOCKED_OUT_USER }}
+  CHECKOUT_FIRST_NAME: ${{ vars.CHECKOUT_FIRST_NAME }}
+  CHECKOUT_LAST_NAME: ${{ vars.CHECKOUT_LAST_NAME }}
+  CHECKOUT_POSTAL_CODE: ${{ vars.CHECKOUT_POSTAL_CODE }}
+  USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  e2e:
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            browser: chromium
+          - project: firefox
+            browser: firefox
+          - project: webkit
+            browser: webkit
+          - project: mobile-chrome
+            browser: chromium
+          - project: mobile-safari
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Visual baselines are Windows-only for now, so visual tests are skipped in CI.
+      - run: npx bddgen && npx playwright test --project=${{ matrix.project }} --grep-invert @visual
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

@@ -1,5 +1,7 @@
 # e2e_playwright
 
+[![E2E tests](https://github.com/ecaterinabaimastriuc/e2e_playwright/actions/workflows/e2e.yml/badge.svg)](https://github.com/ecaterinabaimastriuc/e2e_playwright/actions/workflows/e2e.yml)
+
 Playwright + TypeScript end-to-end tests for https://www.saucedemo.com, written as BDD scenarios (`playwright-bdd`) with the page object pattern. Conventions for people and agents are in [AGENTS.md](AGENTS.md).
 
 ```
@@ -63,3 +65,16 @@ npm run test:reflow           # 320px reflow (chromium)
 npm run typecheck
 npx playwright show-report
 ```
+
+## CI
+
+[.github/workflows/e2e.yml](.github/workflows/e2e.yml) runs on GitHub Actions: nightly at 02:00 UTC, on every push to `main`, and manually (Actions tab, "Run workflow"). It typechecks, then runs one job per project (`chromium`, `firefox`, `webkit`, `mobile-chrome`, `mobile-safari`) on Ubuntu, with the `@visual` tests skipped because the baselines are Windows-only. The HTML report and failure traces are attached to each run as artifacts for 14 days.
+
+Configuration comes from repository settings, not a `.env` file. Set these under Settings > Secrets and variables > Actions:
+
+| Kind | Name |
+|---|---|
+| Variable | `BASE_URL`, `STANDARD_USER`, `LOCKED_OUT_USER`, `CHECKOUT_FIRST_NAME`, `CHECKOUT_LAST_NAME`, `CHECKOUT_POSTAL_CODE` |
+| Secret | `USER_PASSWORD` |
+
+A failed scheduled run emails the person who last changed the workflow.

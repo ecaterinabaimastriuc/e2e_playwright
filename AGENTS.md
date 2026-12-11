@@ -34,3 +34,4 @@ Playwright + TypeScript E2E tests for https://www.saucedemo.com. This folder is 
 - Keyboard: `features/keyboard.feature` (`@a11y @keyboard`) drives the app with Tab/Enter/Space/Escape via `KeyboardComponent` on `chromium` only. Run with `npm run test:keyboard`. Known app gaps are tagged `@fail` (expected to fail; the run fails once the app is fixed, so remove the tag then). Don't assert behaviour that is non-deterministic in the app (e.g. focus return after closing the menu).
 - Reflow: `features/reflow.feature` (`@a11y @reflow`) checks no horizontal scroll at a 320px viewport on `chromium` only. Run with `npm run test:reflow`.
 - Typecheck: `npm run typecheck`.
+- CI: `.github/workflows/e2e.yml` (nightly 02:00 UTC, push to `main`, manual). One job per project on Ubuntu; `@visual` is skipped in CI because baselines are Windows-only. CI config comes from repository variables and the `USER_PASSWORD` secret, not `.env`. Scheduled runs only fire from the default branch.
