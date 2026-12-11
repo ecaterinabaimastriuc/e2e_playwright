@@ -2,10 +2,12 @@ import { Locator, Page } from '@playwright/test';
 
 export class MenuComponent {
   readonly openButton: Locator;
+  readonly firstItem: Locator;
   readonly logoutLink: Locator;
 
   constructor(page: Page) {
     this.openButton = page.getByRole('button', { name: 'Open Menu' });
+    this.firstItem = page.getByTestId('inventory-sidebar-link');
     this.logoutLink = page.getByTestId('logout-sidebar-link');
   }
 

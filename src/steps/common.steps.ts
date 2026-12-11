@@ -8,6 +8,7 @@ const { Given, When, Then } = createBdd(test);
 const pageUrls: Record<string, string | RegExp> = {
   login: '/',
   inventory: /inventory\.html/,
+  cart: /cart\.html/,
   'checkout step one': /checkout-step-one\.html/,
   'checkout overview': /checkout-step-two\.html/,
   'checkout complete': /checkout-complete\.html/,

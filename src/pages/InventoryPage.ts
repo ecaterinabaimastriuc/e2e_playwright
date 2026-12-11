@@ -23,14 +23,22 @@ export class InventoryPage extends BasePage {
     this.cartBadge = page.getByTestId('shopping-cart-badge');
   }
 
+  addToCartButton(product: Product): Locator {
+    return this.page.getByTestId(`add-to-cart-${product.id}`);
+  }
+
+  removeButton(product: Product): Locator {
+    return this.page.getByTestId(`remove-${product.id}`);
+  }
+
   async addToCart(product: Product): Promise<void> {
-    await this.page.getByTestId(`add-to-cart-${product.id}`).click();
-    await expect(this.page.getByTestId(`remove-${product.id}`)).toBeVisible();
+    await this.addToCartButton(product).click();
+    await expect(this.removeButton(product)).toBeVisible();
   }
 
   async removeFromCart(product: Product): Promise<void> {
-    await this.page.getByTestId(`remove-${product.id}`).click();
-    await expect(this.page.getByTestId(`add-to-cart-${product.id}`)).toBeVisible();
+    await this.removeButton(product).click();
+    await expect(this.addToCartButton(product)).toBeVisible();
   }
 
   async sortBy(label: string): Promise<void> {

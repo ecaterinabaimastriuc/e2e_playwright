@@ -27,7 +27,7 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, grepInvert: /@mobile/ },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, grepInvert: /@mobile|@a11y/ },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, grepInvert: /@mobile|@a11y/ },
-    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
+    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] }, grepInvert: /@keyboard|@reflow/ },
     { name: 'mobile-safari', use: { ...devices['iPhone 14'] }, grepInvert: /@a11y/ },
   ],
 });

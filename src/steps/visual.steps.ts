@@ -1,7 +1,11 @@
 import { createBdd } from 'playwright-bdd';
 import { expect, test } from '../fixtures';
 
-const { Then } = createBdd(test);
+const { Given, Then } = createBdd(test);
+
+Given('I use a viewport of {int} by {int} pixels', async ({ page }, width: number, height: number) => {
+  await page.setViewportSize({ width, height });
+});
 
 Then(
   'the {string} page should match its visual baseline',
