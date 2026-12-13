@@ -8,7 +8,8 @@ on:
     branches: [main, feature/github-actions-nightly]
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  # The nightly run has its own queue so manual and push runs can't delay or drop it.
+  group: e2e-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
   cancel-in-progress: false # a newer run waits for the running one instead of cancelling it
 
 env:
