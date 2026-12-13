@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # a newer run waits for the running one instead of cancelling it
 
 env:
   BASE_URL: ${{ vars.BASE_URL }}
