@@ -9,35 +9,35 @@ Feature: Login
   @positive @smoke
   Scenario: Standard user logs in successfully
     When I log in as the "standard" user
-    Then I should be on the "inventory" page
-    And I should see products
+    Then the "inventory" page should be open
+    And the products should be listed
 
   @negative
   Scenario: Locked out user is blocked
     When I log in as the "locked out" user
-    Then I should see the error "Epic sadface: Sorry, this user has been locked out."
-    And I should not be on the "inventory" page
+    Then the error "Epic sadface: Sorry, this user     has been locked out." should be shown
+        And the "inventory" page should not be open
 
   @negative
   Scenario: Wrong password is rejected
     When I log in as the "standard" user with password "wrong_password"
-    Then I should see the error "Epic sadface: Username and password do not match any user in this service"
+    Then the error "Epic sadface: Username and password do not match any user in this service" should be shown
 
   @negative
   Scenario: Username is required
     When I submit the login form without entering credentials
-    Then I should see the error "Epic sadface: Username is required"
+    Then the error "Epic sadface: Username is required" should be shown
 
   @negative
   Scenario: Password is required
     When I submit the login form with only the "standard" username
-    Then I should see the error "Epic sadface: Password is required"
+    Then the error "Epic sadface: Password is required" should be shown
 
   @negative
   Scenario Outline: Protected pages require a login
     When I open "<page>" directly
-    Then I should be on the "login" page
-    And I should see the error "Epic sadface: You can only access '/<page>' when you are logged in."
+    Then the "login" page should be open
+    And the error "Epic sadface: You can only access '/<page>' when you are logged in." should be shown
 
     Examples:
       | page           |

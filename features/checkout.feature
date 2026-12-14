@@ -5,8 +5,8 @@ Feature: Checkout
   Scenario Outline: Customer information is required
     Given I am ready to check out with 1 item
     When I continue with first name "<first name>", last name "<last name>" and postal code "<postal code>"
-    Then I should see the error "<error>"
-    And I should be on the "checkout step one" page
+    Then the error "<error>" should be shown
+    And the "checkout step one" page should be open
 
     Examples:
       | first name | last name | postal code | error                          |
@@ -26,7 +26,7 @@ Feature: Checkout
   Scenario: The order overview shows correct totals
     Given I am ready to check out with 2 items
     When I continue with my customer details
-    Then I should be on the "checkout overview" page
+    Then the "checkout overview" page should be open
     And the item total should equal the sum of the item prices
     And the order total should be the item total plus tax
 
@@ -34,7 +34,12 @@ Feature: Checkout
   Scenario: Shopper completes a purchase
     Given I am on the order overview with 2 items
     When I finish the order
-    Then I should be on the "checkout complete" page
-    And I should see the order confirmation "Thank you for your order!"
-    When I go back to the products
+    Then the "checkout complete" page should be open
+    And the order confirmation should read "Thank you for your order!"
+
+  @e2e @positive
+  Scenario: The cart is empty after an order is completed
+    Given I am on the order overview with 2 items
+    When I finish the order
+    And I go back to the products
     Then the cart should be empty

@@ -4,14 +4,22 @@ Feature: Keyboard navigation
   The store must be usable without a mouse.
 
   @positive
-  Scenario: Tab moves through the login form in order
+  Scenario: The first Tab press focuses the username
     Given I am on the login page
     When I press "Tab"
     Then the "username" should be focused
+
+  @positive
+  Scenario Outline: Tab moves focus from the <from> to the <to>
+    Given I am on the login page
+    And I tab to the "<from>"
     When I press "Tab"
-    Then the "password" should be focused
-    When I press "Tab"
-    Then the "login button" should be focused
+    Then the "<to>" should be focused
+
+    Examples:
+      | from     | to           |
+      | username | password     |
+      | password | login button |
 
   @positive
   Scenario: Pressing Enter in the password field submits the login form
@@ -21,7 +29,7 @@ Feature: Keyboard navigation
     And I press "Tab"
     And I type the password
     And I press "Enter"
-    Then I should be on the "inventory" page
+    Then the "inventory" page should be open
 
   @positive
   Scenario: Tab moves through the inventory page in a logical order
@@ -30,12 +38,17 @@ Feature: Keyboard navigation
     Then the next tab stops should be the sort dropdown, then the add to cart buttons of the first 3 products
 
   @positive
-  Scenario: The menu can be opened and closed with the keyboard
+  Scenario: The menu can be opened with the keyboard
     Given I am logged in as the "standard" user
     When I tab to the "menu button"
     And I press "Enter"
     Then the menu should be open
     And the first menu item should be focused
+
+  @positive
+  Scenario: The menu can be closed with Escape
+    Given I am logged in as the "standard" user
+    And I have opened the menu using the keyboard
     When I press "Escape"
     Then the menu should be closed
 
@@ -61,15 +74,15 @@ Feature: Keyboard navigation
     And I fill the checkout form using the keyboard
     And I tab to the "continue button"
     And I press "Enter"
-    Then I should be on the "checkout overview" page
+    Then the "checkout overview" page should be open
 
   @e2e @positive
   Scenario: An order can be finished using only the keyboard
     Given I am on the order overview with 1 item
     When I tab to the "finish button"
     And I press "Enter"
-    Then I should be on the "checkout complete" page
-    And I should see the order confirmation "Thank you for your order!"
+    Then the "checkout complete" page should be open
+    And the order confirmation should read "Thank you for your order!"
 
   # Known gaps in saucedemo. @fail expects the scenario to fail and reports it
   # as a failure once the application is fixed, so the tag can then be removed.
@@ -78,14 +91,14 @@ Feature: Keyboard navigation
     Given I am logged in as the "standard" user
     When I tab to the "cart link"
     And I press "Enter"
-    Then I should be on the "cart" page
+    Then the "cart" page should be open
 
   @negative @fail
   Scenario: Pressing Enter in the checkout form continues to the overview
     Given I am ready to check out with 1 item
     When I fill the checkout form using the keyboard
     And I press "Enter"
-    Then I should be on the "checkout overview" page
+    Then the "checkout overview" page should be open
 
   @negative @fail
   Scenario Outline: Focus is visible on the login <element>

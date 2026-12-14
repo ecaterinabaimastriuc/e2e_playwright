@@ -8,7 +8,7 @@ import { CheckoutPage } from '../pages/CheckoutPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { LoginPage } from '../pages/LoginPage';
 
-const { When, Then } = createBdd(test);
+const { Given, When, Then } = createBdd(test);
 
 interface Pages {
   loginPage: LoginPage;
@@ -94,6 +94,12 @@ Then(
     }
   },
 );
+
+Given('I have opened the menu using the keyboard', async ({ keyboard, inventoryPage }) => {
+  await keyboard.tabTo(inventoryPage.menu.openButton);
+  await keyboard.press('Enter');
+  await expect(inventoryPage.menu.firstItem).toBeFocused();
+});
 
 Then('the menu should be open', async ({ inventoryPage }) => {
   await expect(inventoryPage.menu.logoutLink).toBeVisible();

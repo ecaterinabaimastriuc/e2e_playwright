@@ -25,10 +25,10 @@ When('I submit the login form with only the {string} username', async ({ loginPa
   await loginPage.submit();
 });
 
-Then('I should see products', async ({ inventoryPage }) => {
+Then('the products should be listed', async ({ inventoryPage }) => {
   await expect(inventoryPage.items.first()).toBeVisible();
 });
 
-Then('I should see the login form', async ({ loginPage }) => {
+Then('the login form should be visible', async ({ loginPage }) => {
   await expect(loginPage.loginButton).toBeVisible();
 });

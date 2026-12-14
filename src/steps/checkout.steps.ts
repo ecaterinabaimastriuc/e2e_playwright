@@ -69,7 +69,7 @@ When('I finish the order', async ({ checkoutPage }) => {
   await checkoutPage.finish();
 });
 
-Then('I should see the order confirmation {string}', async ({ checkoutPage }, message: string) => {
+Then('the order confirmation should read {string}', async ({ checkoutPage }, message: string) => {
   await expect(checkoutPage.completeHeader).toHaveText(message);
 });
 
