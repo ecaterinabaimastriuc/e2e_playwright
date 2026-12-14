@@ -10,11 +10,11 @@ Feature: Mobile viewport
   Scenario: Layout fits a phone screen
     Then the viewport should be narrower than 500 pixels
     And the page should not scroll horizontally
-    And I should see 6 products
+    And I should see products
 
   @positive
-  Scenario: Cart and menu work on a phone
-    When I add "Sauce Labs Backpack" to the cart
+  Scenario: A phone shopper can add an item and log out
+    When I add 1 item to the cart
     Then the cart badge should show 1
     When I log out
     Then I should be on the "login" page

@@ -1,5 +1,5 @@
 import { Locator, Page, expect } from '@playwright/test';
-import { Product } from '../data/products';
+import { CartItem } from '../data/cart';
 import { BasePage } from './BasePage';
 import { MenuComponent } from './components/MenuComponent';
 
@@ -23,22 +23,38 @@ export class InventoryPage extends BasePage {
     this.cartBadge = page.getByTestId('shopping-cart-badge');
   }
 
-  addToCartButton(product: Product): Locator {
-    return this.page.getByTestId(`add-to-cart-${product.id}`);
+  addToCartButton(index: number): Locator {
+    return this.items.nth(index).locator('button[data-test^="add-to-cart"]');
   }
 
-  removeButton(product: Product): Locator {
-    return this.page.getByTestId(`remove-${product.id}`);
+  private itemNamed(name: string): Locator {
+    const exactName = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+    return this.items.filter({ has: this.page.getByTestId('inventory-item-name').filter({ hasText: exactName }) });
   }
 
-  async addToCart(product: Product): Promise<void> {
-    await this.addToCartButton(product).click();
-    await expect(this.removeButton(product)).toBeVisible();
+  /** Adds the products at the given positions (0-based) and returns what was added. */
+  async addToCart(from: number, count: number): Promise<CartItem[]> {
+    const available = await this.items.count();
+    if (from + count > available) {
+      throw new Error(`Requested ${from + count} items but the inventory has ${available}`);
+    }
+    const added: CartItem[] = [];
+    for (let index = from; index < from + count; index++) {
+      const item = this.items.nth(index);
+      const name = await item.getByTestId('inventory-item-name').innerText();
+      const price = parseFloat((await item.getByTestId('inventory-item-price').innerText()).replace('$', ''));
+      expect(price, `Price of "${name}"`).toBeGreaterThan(0);
+      await item.locator('button[data-test^="add-to-cart"]').click();
+      await expect(item.locator('button[data-test^="remove"]')).toBeVisible();
+      added.push({ name, price });
+    }
+    return added;
   }
 
-  async removeFromCart(product: Product): Promise<void> {
-    await this.removeButton(product).click();
-    await expect(this.addToCartButton(product)).toBeVisible();
+  async removeFromCart(item: CartItem): Promise<void> {
+    const product = this.itemNamed(item.name);
+    await product.locator('button[data-test^="remove"]').click();
+    await expect(product.locator('button[data-test^="add-to-cart"]')).toBeVisible();
   }
 
   async sortBy(label: string): Promise<void> {

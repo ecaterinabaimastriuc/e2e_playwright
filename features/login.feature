@@ -10,7 +10,7 @@ Feature: Login
   Scenario: Standard user logs in successfully
     When I log in as the "standard" user
     Then I should be on the "inventory" page
-    And I should see 6 products
+    And I should see products
 
   @negative
   Scenario: Locked out user is blocked

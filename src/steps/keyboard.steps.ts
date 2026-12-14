@@ -1,7 +1,6 @@
 import { Locator } from '@playwright/test';
-import { createBdd, DataTable } from 'playwright-bdd';
+import { createBdd } from 'playwright-bdd';
 import { env } from '../config/env';
-import { findProduct } from '../data/products';
 import { getUsername } from '../data/users';
 import { expect, test } from '../fixtures';
 import { CartPage } from '../pages/CartPage';
@@ -19,16 +18,13 @@ interface Pages {
 }
 
 function target(name: string, pages: Pages): Locator {
-  const addToCart = name.match(/^add to cart: (.+)$/);
-  if (addToCart) {
-    return pages.inventoryPage.addToCartButton(findProduct(addToCart[1]));
-  }
   const targets: Record<string, Locator> = {
     username: pages.loginPage.usernameInput,
     password: pages.loginPage.passwordInput,
     'login button': pages.loginPage.loginButton,
     'menu button': pages.inventoryPage.menu.openButton,
     'sort dropdown': pages.inventoryPage.sortSelect,
+    'add to cart: first product': pages.inventoryPage.addToCartButton(0),
     'cart link': pages.inventoryPage.cartLink,
     'checkout button': pages.cartPage.checkoutButton,
     'first name': pages.checkoutPage.firstNameInput,
@@ -65,10 +61,19 @@ When(
   },
 );
 
+When('I fill the checkout form using the keyboard', async ({ keyboard, checkoutPage }) => {
+  await keyboard.tabTo(checkoutPage.firstNameInput);
+  await keyboard.type(env.checkout.firstName);
+  await keyboard.press('Tab');
+  await keyboard.type(env.checkout.lastName);
+  await keyboard.press('Tab');
+  await keyboard.type(env.checkout.postalCode);
+});
+
 When(
-  'I tab to the add to cart button of {string}',
-  async ({ keyboard, inventoryPage }, productName: string) => {
-    await keyboard.tabTo(inventoryPage.addToCartButton(findProduct(productName)));
+  'I tab to the add to cart button of the first product',
+  async ({ keyboard, inventoryPage }) => {
+    await keyboard.tabTo(inventoryPage.addToCartButton(0));
   },
 );
 
@@ -80,12 +85,12 @@ Then(
 );
 
 Then(
-  'the next tab stops should include, in order:',
-  async ({ keyboard, loginPage, inventoryPage, cartPage, checkoutPage }, table: DataTable) => {
-    const pages = { loginPage, inventoryPage, cartPage, checkoutPage };
-    for (const [name] of table.raw()) {
-      // Product links sit between the listed stops, so allow a few Tab presses per step.
-      await keyboard.tabTo(target(name, pages), 3);
+  'the next tab stops should be the sort dropdown, then the add to cart buttons of the first {int} products',
+  async ({ keyboard, inventoryPage }, count: number) => {
+    // Product links sit between the listed stops, so allow a few Tab presses per step.
+    await keyboard.tabTo(inventoryPage.sortSelect, 3);
+    for (let index = 0; index < count; index++) {
+      await keyboard.tabTo(inventoryPage.addToCartButton(index), 3);
     }
   },
 );

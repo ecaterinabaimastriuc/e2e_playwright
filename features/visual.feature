@@ -22,15 +22,12 @@ Feature: Visual regression
   @positive
   Scenario: Cart page looks as expected
     Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
+    And I have 1 item in my cart
     When I open the cart
     Then the "cart" page should match its visual baseline
 
   @positive
   Scenario: Checkout overview looks as expected
-    Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
-    When I open the cart
-    And I proceed to checkout
-    And I continue with first name "John", last name "Doe" and postal code "12345"
+    Given I am ready to check out with 1 item
+    When I continue with my customer details
     Then the "checkout-overview" page should match its visual baseline

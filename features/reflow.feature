@@ -15,16 +15,13 @@ Feature: Reflow at small widths
   @positive
   Scenario: Cart page reflows
     Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
+    And I have 1 item in my cart
     When I open the cart
     Then the page should not scroll horizontally
 
   @positive
   Scenario: Checkout form reflows
-    Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
-    When I open the cart
-    And I proceed to checkout
+    Given I am ready to check out with 1 item
     Then the page should not scroll horizontally
 
   @positive

@@ -1,5 +1,4 @@
 import { createBdd } from 'playwright-bdd';
-import { findProduct } from '../data/products';
 import { expect, test } from '../fixtures';
 
 const { Given, When, Then } = createBdd(test);
@@ -13,16 +12,19 @@ Then('the products should be ordered by price ascending', async ({ inventoryPage
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
 });
 
-Given('I have {string} in my cart', async ({ inventoryPage }, name: string) => {
-  await inventoryPage.addToCart(findProduct(name));
+Given('I have {int} item(s) in my cart', async ({ inventoryPage, addedItems }, count: number) => {
+  addedItems.push(...(await inventoryPage.addToCart(addedItems.length, count)));
 });
 
-When('I add {string} to the cart', async ({ inventoryPage }, name: string) => {
-  await inventoryPage.addToCart(findProduct(name));
+When('I add {int} item(s) to the cart', async ({ inventoryPage, addedItems }, count: number) => {
+  addedItems.push(...(await inventoryPage.addToCart(addedItems.length, count)));
 });
 
-When('I remove {string} from the cart', async ({ inventoryPage }, name: string) => {
-  await inventoryPage.removeFromCart(findProduct(name));
+When('I remove {int} item(s) from the cart', async ({ inventoryPage, addedItems }, count: number) => {
+  expect(addedItems.length, 'Items available to remove').toBeGreaterThanOrEqual(count);
+  for (const item of addedItems.splice(-count)) {
+    await inventoryPage.removeFromCart(item);
+  }
 });
 
 Then('the cart badge should show {int}', async ({ inventoryPage }, count: number) => {

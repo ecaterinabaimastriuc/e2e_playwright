@@ -12,10 +12,9 @@ Feature: Inventory and cart
   @positive
   Scenario: Adding and removing products updates the cart badge
     Given the cart should be empty
-    When I add "Sauce Labs Backpack" to the cart
-    And I add "Sauce Labs Bike Light" to the cart
+    When I add 2 items to the cart
     Then the cart badge should show 2
-    When I remove "Sauce Labs Bike Light" from the cart
+    When I remove 1 item from the cart
     Then the cart badge should show 1
-    When I remove "Sauce Labs Backpack" from the cart
+    When I remove 1 item from the cart
     Then the cart should be empty

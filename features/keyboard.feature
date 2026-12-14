@@ -27,11 +27,7 @@ Feature: Keyboard navigation
   Scenario: Tab moves through the inventory page in a logical order
     Given I am logged in as the "standard" user
     When I tab to the "menu button"
-    Then the next tab stops should include, in order:
-      | sort dropdown                         |
-      | add to cart: Sauce Labs Backpack      |
-      | add to cart: Sauce Labs Bike Light    |
-      | add to cart: Sauce Labs Bolt T-Shirt  |
+    Then the next tab stops should be the sort dropdown, then the add to cart buttons of the first 3 products
 
   @positive
   Scenario: The menu can be opened and closed with the keyboard
@@ -46,7 +42,7 @@ Feature: Keyboard navigation
   @positive
   Scenario Outline: A product can be added to the cart with the <key> key
     Given I am logged in as the "standard" user
-    When I tab to the add to cart button of "Sauce Labs Backpack"
+    When I tab to the add to cart button of the first product
     And I press "<key>"
     Then the cart badge should show 1
 
@@ -56,21 +52,20 @@ Feature: Keyboard navigation
       | Space |
 
   @e2e @positive
-  Scenario: The checkout can be completed using only the keyboard
+  Scenario: Customer details can be entered using only the keyboard
     Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
+    And I have 1 item in my cart
     And I open the cart
     When I tab to the "checkout button"
     And I press "Enter"
-    And I tab to the "first name"
-    And I type "John"
-    And I press "Tab"
-    And I type "Doe"
-    And I press "Tab"
-    And I type "12345"
+    And I fill the checkout form using the keyboard
     And I tab to the "continue button"
     And I press "Enter"
     Then I should be on the "checkout overview" page
+
+  @e2e @positive
+  Scenario: An order can be finished using only the keyboard
+    Given I am on the order overview with 1 item
     When I tab to the "finish button"
     And I press "Enter"
     Then I should be on the "checkout complete" page
@@ -87,21 +82,13 @@ Feature: Keyboard navigation
 
   @negative @fail
   Scenario: Pressing Enter in the checkout form continues to the overview
-    Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
-    And I open the cart
-    And I proceed to checkout
-    When I tab to the "first name"
-    And I type "John"
-    And I press "Tab"
-    And I type "Doe"
-    And I press "Tab"
-    And I type "12345"
+    Given I am ready to check out with 1 item
+    When I fill the checkout form using the keyboard
     And I press "Enter"
     Then I should be on the "checkout overview" page
 
   @negative @fail
-  Scenario Outline: The <element> shows a visible focus indicator
+  Scenario Outline: Focus is visible on the login <element>
     Given I am on the login page
     When I tab to the "<element>"
     Then the "<element>" should show a visible focus indicator
@@ -113,30 +100,27 @@ Feature: Keyboard navigation
       | login button |
 
   @negative @fail
-  Scenario Outline: The <element> shows a visible focus indicator after login
+  Scenario Outline: Focus is visible on the inventory <element>
     Given I am logged in as the "standard" user
     When I tab to the "<element>"
     Then the "<element>" should show a visible focus indicator
 
     Examples:
-      | element                           |
-      | menu button                       |
-      | sort dropdown                     |
-      | add to cart: Sauce Labs Backpack  |
+      | element                      |
+      | menu button                  |
+      | sort dropdown                |
+      | add to cart: first product   |
 
   @negative @fail
-  Scenario: The checkout button shows a visible focus indicator
+  Scenario: Focus is visible on the cart's checkout button
     Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
+    And I have 1 item in my cart
     And I open the cart
     When I tab to the "checkout button"
     Then the "checkout button" should show a visible focus indicator
 
   @negative @fail
-  Scenario: The checkout form fields show a visible focus indicator
-    Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
-    And I open the cart
-    And I proceed to checkout
+  Scenario: Focus is visible on the checkout form fields
+    Given I am ready to check out with 1 item
     When I tab to the "first name"
     Then the "first name" should show a visible focus indicator

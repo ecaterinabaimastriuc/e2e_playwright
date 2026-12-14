@@ -1,11 +1,38 @@
-import { createBdd, DataTable } from 'playwright-bdd';
+import { createBdd } from 'playwright-bdd';
 import { env } from '../config/env';
+import { getUsername } from '../data/users';
 import { expect, test } from '../fixtures';
 
-const { When, Then } = createBdd(test);
+const { Given, When, Then } = createBdd(test);
 
-Then('the cart should list:', async ({ cartPage }, table: DataTable) => {
-  await expect(cartPage.itemNames).toHaveText(table.raw().map(([name]) => name));
+Given('I am ready to check out with {int} item(s)', async (
+  { loginPage, inventoryPage, cartPage, addedItems },
+  count: number,
+) => {
+  await loginPage.goto();
+  await loginPage.login(getUsername('standard'), env.password);
+  await expect(inventoryPage.title).toHaveText('Products');
+  addedItems.push(...(await inventoryPage.addToCart(addedItems.length, count)));
+  await inventoryPage.openCart();
+  await cartPage.checkout();
+});
+
+Given('I am on the order overview with {int} item(s)', async (
+  { loginPage, inventoryPage, cartPage, checkoutPage, addedItems },
+  count: number,
+) => {
+  await loginPage.goto();
+  await loginPage.login(getUsername('standard'), env.password);
+  await expect(inventoryPage.title).toHaveText('Products');
+  addedItems.push(...(await inventoryPage.addToCart(addedItems.length, count)));
+  await inventoryPage.openCart();
+  await cartPage.checkout();
+  await checkoutPage.fillCustomerInfo(env.checkout);
+  await checkoutPage.continue();
+});
+
+Then('the cart should list the items I added', async ({ cartPage, addedItems }) => {
+  await expect(cartPage.itemNames).toHaveText(addedItems.map((item) => item.name));
 });
 
 When('I proceed to checkout', async ({ cartPage }) => {
@@ -25,8 +52,10 @@ When('I continue with my customer details', async ({ checkoutPage }) => {
   await checkoutPage.continue();
 });
 
-Then('the item total should be {string}', async ({ checkoutPage }, amount: string) => {
-  await expect(checkoutPage.subtotalLabel).toHaveText(`Item total: ${amount}`);
+Then('the item total should equal the sum of the item prices', async ({ checkoutPage, addedItems }) => {
+  const subtotal = await checkoutPage.getAmount(checkoutPage.subtotalLabel);
+  const expected = addedItems.reduce((sum, item) => sum + item.price, 0);
+  expect(subtotal).toBeCloseTo(expected, 2);
 });
 
 Then('the order total should be the item total plus tax', async ({ checkoutPage }) => {

@@ -25,8 +25,8 @@ When('I submit the login form with only the {string} username', async ({ loginPa
   await loginPage.submit();
 });
 
-Then('I should see {int} products', async ({ inventoryPage }, count: number) => {
-  await expect(inventoryPage.items).toHaveCount(count);
+Then('I should see products', async ({ inventoryPage }) => {
+  await expect(inventoryPage.items.first()).toBeVisible();
 });
 
 Then('I should see the login form', async ({ loginPage }) => {

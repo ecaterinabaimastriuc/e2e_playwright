@@ -22,7 +22,7 @@ Playwright + TypeScript E2E tests for https://www.saucedemo.com. This folder is 
 - Run: `npm test` (runs `bddgen` then `playwright test`)
 - Report: `npx playwright show-report`
 - Approach: BDD with `playwright-bdd`. Scenarios are Gherkin `features/*.feature`; steps in `src/steps/*.steps.ts` use `createBdd(test)` from `src/fixtures` and only call page objects. `.features-gen/` is generated (git-ignored).
-- Structure: `features` (Gherkin), `src/steps` (step definitions), `src/pages` (page objects + `components/`), `src/fixtures` (page-object fixtures), `src/data` (products, users), `src/config/env.ts` (typed `.env` loader).
+- Structure: `features` (Gherkin), `src/steps` (step definitions), `src/pages` (page objects + `components/`), `src/fixtures` (page-object fixtures), `src/data` (users, cart item type), `src/config/env.ts` (typed `.env` loader).
 - Config/credentials live in `.env` (git-ignored); copy `.env.example` to create it. Add new vars to both and to `env.ts`. Features refer to users by role ("standard", "locked out"), never real credentials.
 - Import `test` from `src/fixtures`, not `@playwright/test`.
 - Locators use `data-test` via `testIdAttribute`; prefer `getByTestId` and role-based locators.

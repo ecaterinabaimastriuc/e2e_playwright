@@ -22,33 +22,22 @@ Feature: Accessibility
   @positive
   Scenario: Cart page is accessible
     Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
+    And I have 1 item in my cart
     When I open the cart
     Then the "cart" page should have no accessibility violations
 
   @positive
   Scenario: Checkout information page is accessible
-    Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
-    When I open the cart
-    And I proceed to checkout
+    Given I am ready to check out with 1 item
     Then the "checkout-information" page should have no accessibility violations
 
   @positive
   Scenario: Checkout overview is accessible
-    Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
-    When I open the cart
-    And I proceed to checkout
-    And I continue with my customer details
+    Given I am on the order overview with 1 item
     Then the "checkout-overview" page should have no accessibility violations
 
   @positive
   Scenario: Order confirmation is accessible
-    Given I am logged in as the "standard" user
-    And I have "Sauce Labs Backpack" in my cart
-    When I open the cart
-    And I proceed to checkout
-    And I continue with my customer details
-    And I finish the order
+    Given I am on the order overview with 1 item
+    When I finish the order
     Then the "checkout-complete" page should have no accessibility violations
