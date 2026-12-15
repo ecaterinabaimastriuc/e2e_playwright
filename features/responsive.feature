@@ -18,6 +18,11 @@ Feature: Mobile viewport
     Then the cart badge should show 1
 
   @positive
+  Scenario: A phone shopper can open the menu
+    When I open the menu
+    Then the menu should be open
+
+  @positive
   Scenario: A phone shopper can log out
     When I log out
     Then the "login" page should be open

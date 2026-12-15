@@ -11,8 +11,12 @@ export class MenuComponent {
     this.logoutLink = page.getByTestId('logout-sidebar-link');
   }
 
-  async logout(): Promise<void> {
+  async open(): Promise<void> {
     await this.openButton.click();
+  }
+
+  async logout(): Promise<void> {
+    await this.open();
     await this.logoutLink.click();
   }
 }

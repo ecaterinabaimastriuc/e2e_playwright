@@ -69,4 +69,8 @@ export class InventoryPage extends BasePage {
   async openCart(): Promise<void> {
     await this.cartLink.click();
   }
+
+  async openFirstProduct(): Promise<void> {
+    await this.items.first().getByTestId('inventory-item-name').click();
+  }
 }

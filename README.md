@@ -39,7 +39,7 @@ Open this folder (the repository root) as the VS Code workspace, and trust it wh
 
 ## Tests
 
-Test types: functional (`@positive`, `@negative`, `@e2e`, `@smoke`), visual (`@visual`), mobile (`@mobile`), accessibility (`@a11y` axe scans), keyboard (`@keyboard`) and reflow (`@reflow`).
+Test types: functional (`@positive`, `@negative`, `@e2e`, `@smoke`), visual (`@visual`), mobile (`@mobile`), responsive pages (`@responsive`, with `@reflow` at 320px and `@resize` for tablet and landscape), accessibility (`@a11y` axe scans) and keyboard (`@keyboard`).
 
 Projects: `chromium`, `firefox`, `webkit`, `mobile-chrome` (Pixel 7), `mobile-safari` (iPhone 14).
 
@@ -61,6 +61,7 @@ npm run test:mobile           # mobile-chrome, mobile-safari
 npm run test:visual           # visual regression
 npm run test:a11y             # axe scans
 npm run test:keyboard         # keyboard navigation (chromium)
+npm run test:responsive       # every page on phones and chromium
 npm run test:reflow           # 320px reflow (chromium)
 npm run typecheck
 npx playwright show-report

@@ -39,6 +39,10 @@ When('I open the cart', async ({ inventoryPage }) => {
   await inventoryPage.openCart();
 });
 
+When('I open the menu', async ({ inventoryPage }) => {
+  await inventoryPage.menu.open();
+});
+
 When('I log out', async ({ inventoryPage }) => {
   await inventoryPage.menu.logout();
 });

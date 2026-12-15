@@ -1,34 +1,22 @@
 import { createBdd } from 'playwright-bdd';
 import { env } from '../config/env';
-import { getUsername } from '../data/users';
 import { expect, test } from '../fixtures';
+import { onOrderOverview, readyToCheckOut } from '../journeys';
 
 const { Given, When, Then } = createBdd(test);
 
 Given('I am ready to check out with {int} item(s)', async (
-  { loginPage, inventoryPage, cartPage, addedItems },
+  { loginPage, inventoryPage, cartPage, checkoutPage, addedItems },
   count: number,
 ) => {
-  await loginPage.goto();
-  await loginPage.login(getUsername('standard'), env.password);
-  await expect(inventoryPage.title).toHaveText('Products');
-  addedItems.push(...(await inventoryPage.addToCart(addedItems.length, count)));
-  await inventoryPage.openCart();
-  await cartPage.checkout();
+  await readyToCheckOut({ loginPage, inventoryPage, cartPage, checkoutPage, addedItems }, count);
 });
 
 Given('I am on the order overview with {int} item(s)', async (
   { loginPage, inventoryPage, cartPage, checkoutPage, addedItems },
   count: number,
 ) => {
-  await loginPage.goto();
-  await loginPage.login(getUsername('standard'), env.password);
-  await expect(inventoryPage.title).toHaveText('Products');
-  addedItems.push(...(await inventoryPage.addToCart(addedItems.length, count)));
-  await inventoryPage.openCart();
-  await cartPage.checkout();
-  await checkoutPage.fillCustomerInfo(env.checkout);
-  await checkoutPage.continue();
+  await onOrderOverview({ loginPage, inventoryPage, cartPage, checkoutPage, addedItems }, count);
 });
 
 Then('the cart should list the items I added', async ({ cartPage, addedItems }) => {
