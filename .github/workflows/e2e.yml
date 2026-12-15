@@ -59,7 +59,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # The Microsoft package server occasionally answers 403, so retry the install up to 3 times.
+      - name: Install browser
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "Browser install failed (attempt $attempt of 3)"
+            sleep $((attempt * 15))
+          done
+          exit 1
       # Visual baselines are Windows-only for now, so visual tests are skipped in CI.
       - run: npx bddgen && npx playwright test --project=${{ matrix.project }} --grep-invert @visual
       - uses: actions/upload-artifact@v7
