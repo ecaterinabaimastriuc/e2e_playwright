@@ -51,8 +51,9 @@ jobs:
     # The image already holds the browsers and fonts, so no browser install step is needed.
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.typecheck.outputs.playwright-version }}-noble
-      env:
-        HOME: /root
+    # GitHub points HOME at a folder Firefox refuses to use inside the container.
+    env:
+      HOME: /root
     strategy:
       fail-fast: false
       matrix:
