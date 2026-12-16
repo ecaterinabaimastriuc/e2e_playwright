@@ -15,7 +15,7 @@ You maintain CI for this repository.
 
 ## Rules
 
-- Retry setup steps that download from outside servers (the browser install retries 3 times); don't retry test assertions. A test that passes only on a retry is "flaky" in the report: investigate it, don't hide it.
+- Retry setup steps that download from outside servers, with a time limit per attempt so a stalled download counts as a failure (the browser install allows 5 minutes per attempt and 3 attempts); don't retry test assertions. A test that passes only on a retry is "flaky" in the report: investigate it, don't hide it.
 - Scheduled workflows only run from the default branch; use `workflow_dispatch` to test on a feature branch.
 - Config comes from repository variables and secrets, never from a committed `.env`.
 - Visual baselines are OS-specific: Windows images won't match Linux CI. Generate Linux baselines in CI or exclude `@visual` there.

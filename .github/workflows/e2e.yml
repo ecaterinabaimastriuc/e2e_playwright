@@ -37,7 +37,7 @@ jobs:
   e2e:
     needs: typecheck
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -59,12 +59,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The Microsoft package server occasionally answers 403, so retry the install up to 3 times.
+      # The package servers occasionally answer 403 or stall, so give each install attempt 5 minutes
+      # and retry up to 3 times. Without the time limit a stalled download blocks the whole job.
       - name: Install browser
         run: |
           for attempt in 1 2 3; do
-            npx playwright install --with-deps ${{ matrix.browser }} && exit 0
-            echo "Browser install failed (attempt $attempt of 3)"
+            timeout 300 npx playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "Browser install failed or timed out (attempt $attempt of 3)"
             sleep $((attempt * 15))
           done
           exit 1
