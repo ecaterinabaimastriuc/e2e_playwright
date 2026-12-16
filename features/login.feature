@@ -1,7 +1,7 @@
 @login
 Feature: Login
 
-  As a shopper I want to log in so that I can use the store.
+  As a shopper, the user wants to log in so that they can use the store.
 
   Background:
     Given the user is on the login page
