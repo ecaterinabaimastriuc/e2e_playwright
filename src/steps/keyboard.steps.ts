@@ -38,30 +38,30 @@ function target(name: string, pages: Pages): Locator {
   return locator;
 }
 
-When('I press {string}', async ({ keyboard }, key: string) => {
+When('the user presses {string}', async ({ keyboard }, key: string) => {
   await keyboard.press(key);
 });
 
-When('I type {string}', async ({ keyboard }, text: string) => {
+When('the user types {string}', async ({ keyboard }, text: string) => {
   await keyboard.type(text);
 });
 
-When('I type the {string} username', async ({ keyboard }, role: string) => {
+When('the user types the username of the {string}', async ({ keyboard }, role: string) => {
   await keyboard.type(getUsername(role));
 });
 
-When('I type the password', async ({ keyboard }) => {
+When('the user types the password', async ({ keyboard }) => {
   await keyboard.type(env.password);
 });
 
 When(
-  'I tab to the {string}',
+  'the user tabs to the {string}',
   async ({ keyboard, loginPage, inventoryPage, cartPage, checkoutPage }, name: string) => {
     await keyboard.tabTo(target(name, { loginPage, inventoryPage, cartPage, checkoutPage }));
   },
 );
 
-When('I fill the checkout form using the keyboard', async ({ keyboard, checkoutPage }) => {
+When('the user fills the checkout form using the keyboard', async ({ keyboard, checkoutPage }) => {
   await keyboard.tabTo(checkoutPage.firstNameInput);
   await keyboard.type(env.checkout.firstName);
   await keyboard.press('Tab');
@@ -71,7 +71,7 @@ When('I fill the checkout form using the keyboard', async ({ keyboard, checkoutP
 });
 
 When(
-  'I tab to the add to cart button of the first product',
+  'the user tabs to the add to cart button of the first product',
   async ({ keyboard, inventoryPage }) => {
     await keyboard.tabTo(inventoryPage.addToCartButton(0));
   },
@@ -95,7 +95,7 @@ Then(
   },
 );
 
-Given('I have opened the menu using the keyboard', async ({ keyboard, inventoryPage }) => {
+Given('the user has opened the menu using the keyboard', async ({ keyboard, inventoryPage }) => {
   await keyboard.tabTo(inventoryPage.menu.openButton);
   await keyboard.press('Enter');
   await expect(inventoryPage.menu.firstItem).toBeFocused();

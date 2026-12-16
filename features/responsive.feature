@@ -4,7 +4,7 @@ Feature: Mobile viewport
   The store must stay usable on a phone-sized screen.
 
   Background:
-    Given I am logged in as the "standard" user
+    Given the "standard user" is logged in
 
   @positive
   Scenario: Layout fits a phone screen
@@ -14,15 +14,15 @@ Feature: Mobile viewport
 
   @positive
   Scenario: A phone shopper can add an item to the cart
-    When I add 1 item to the cart
+    When the user adds 1 item to the cart
     Then the cart badge should show 1
 
   @positive
   Scenario: A phone shopper can open the menu
-    When I open the menu
+    When the user opens the menu
     Then the menu should be open
 
   @positive
   Scenario: A phone shopper can log out
-    When I log out
+    When the user logs out
     Then the "login" page should be open

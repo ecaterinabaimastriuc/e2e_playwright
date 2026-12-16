@@ -5,22 +5,22 @@ import { expect, test } from '../fixtures';
 
 const { When, Then } = createBdd(test);
 
-When('I log in as the {string} user', async ({ loginPage }, role: string) => {
+When('the {string} logs in', async ({ loginPage }, role: string) => {
   await loginPage.login(getUsername(role), env.password);
 });
 
 When(
-  'I log in as the {string} user with password {string}',
+  'the {string} logs in with password {string}',
   async ({ loginPage }, role: string, password: string) => {
     await loginPage.login(getUsername(role), password);
   },
 );
 
-When('I submit the login form without entering credentials', async ({ loginPage }) => {
+When('the user submits the login form without entering credentials', async ({ loginPage }) => {
   await loginPage.submit();
 });
 
-When('I submit the login form with only the {string} username', async ({ loginPage }, role: string) => {
+When('the user submits the login form with only the username of the {string}', async ({ loginPage }, role: string) => {
   await loginPage.usernameInput.fill(getUsername(role));
   await loginPage.submit();
 });

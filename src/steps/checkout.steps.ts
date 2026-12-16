@@ -5,37 +5,37 @@ import { onOrderOverview, readyToCheckOut } from '../journeys';
 
 const { Given, When, Then } = createBdd(test);
 
-Given('I am ready to check out with {int} item(s)', async (
+Given('the user is ready to check out with {int} item(s)', async (
   { loginPage, inventoryPage, cartPage, checkoutPage, addedItems },
   count: number,
 ) => {
   await readyToCheckOut({ loginPage, inventoryPage, cartPage, checkoutPage, addedItems }, count);
 });
 
-Given('I am on the order overview with {int} item(s)', async (
+Given('the user is on the order overview with {int} item(s)', async (
   { loginPage, inventoryPage, cartPage, checkoutPage, addedItems },
   count: number,
 ) => {
   await onOrderOverview({ loginPage, inventoryPage, cartPage, checkoutPage, addedItems }, count);
 });
 
-Then('the cart should list the items I added', async ({ cartPage, addedItems }) => {
+Then('the cart should list the items the user added', async ({ cartPage, addedItems }) => {
   await expect(cartPage.itemNames).toHaveText(addedItems.map((item) => item.name));
 });
 
-When('I proceed to checkout', async ({ cartPage }) => {
+When('the user proceeds to checkout', async ({ cartPage }) => {
   await cartPage.checkout();
 });
 
 When(
-  'I continue with first name {string}, last name {string} and postal code {string}',
+  'the user continues with first name {string}, last name {string} and postal code {string}',
   async ({ checkoutPage }, firstName: string, lastName: string, postalCode: string) => {
     await checkoutPage.fillCustomerInfo({ firstName, lastName, postalCode });
     await checkoutPage.continue();
   },
 );
 
-When('I continue with my customer details', async ({ checkoutPage }) => {
+When('the user continues with their customer details', async ({ checkoutPage }) => {
   await checkoutPage.fillCustomerInfo(env.checkout);
   await checkoutPage.continue();
 });
@@ -53,7 +53,7 @@ Then('the order total should be the item total plus tax', async ({ checkoutPage 
   expect(total).toBeCloseTo(subtotal + tax, 2);
 });
 
-When('I finish the order', async ({ checkoutPage }) => {
+When('the user finishes the order', async ({ checkoutPage }) => {
   await checkoutPage.finish();
 });
 
@@ -61,6 +61,6 @@ Then('the order confirmation should read {string}', async ({ checkoutPage }, mes
   await expect(checkoutPage.completeHeader).toHaveText(message);
 });
 
-When('I go back to the products', async ({ checkoutPage }) => {
+When('the user goes back to the products', async ({ checkoutPage }) => {
   await checkoutPage.backToProductsButton.click();
 });

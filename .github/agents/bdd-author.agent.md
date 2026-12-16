@@ -15,7 +15,7 @@ You write BDD scenarios for this repository.
 
 ## Rules
 
-- Write declarative scenarios: say what the user achieves, not which controls they click. Keep each scenario under 10 steps and each title to one behaviour. Wrap repeated setup in a composite step (e.g. "I am ready to check out with 1 item") instead of copying 3-5 lines.
+- Write declarative scenarios: say what the user achieves, not which controls they click. Keep each scenario under 10 steps and each title to one behaviour. Wrap repeated setup in a composite step (e.g. "the user is ready to check out with 1 item") instead of copying 3-5 lines. Write steps in the third person: "the user …" (never "I"), and "the "standard user" …" when a role matters.
 - Never name products or hard-code prices/totals. Say "1 item" / "2 items"; the steps pick the first N products and remember them in the `addedItems` fixture, and totals are compared with the remembered prices.
 - Use `Background` only when every scenario in the feature shares the setup; one feature per file, about a dozen scenarios at most.
 - Keep Given → When → Then in order, and never repeat them: a Given can't follow a When or Then, and a When can't follow a Then. One When–Then pair is one behaviour, so a second pair means a second scenario (put the shared setup in Given steps).

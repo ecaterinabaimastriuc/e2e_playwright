@@ -14,17 +14,17 @@ const pageUrls: Record<string, string | RegExp> = {
   'checkout complete': /checkout-complete\.html/,
 };
 
-Given('I am on the login page', async ({ loginPage }) => {
+Given('the user is on the login page', async ({ loginPage }) => {
   await loginPage.goto();
 });
 
-Given('I am logged in as the {string} user', async ({ loginPage, inventoryPage }, role: string) => {
+Given('the {string} is logged in', async ({ loginPage, inventoryPage }, role: string) => {
   await loginPage.goto();
   await loginPage.login(getUsername(role), env.password);
   await expect(inventoryPage.title).toHaveText('Products');
 });
 
-When('I open {string} directly', async ({ page }, path: string) => {
+When('the user opens {string} directly', async ({ page }, path: string) => {
   await page.goto(path);
 });
 

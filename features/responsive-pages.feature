@@ -6,7 +6,7 @@ Feature: Responsive pages
 
   @positive
   Scenario Outline: The <page> screen fits the device
-    Given I am viewing the "<page>" screen
+    Given the user is viewing the "<page>" screen
     Then the screen should be usable
 
     Examples:
@@ -24,8 +24,8 @@ Feature: Responsive pages
   # WCAG 1.4.10: content must reflow at 320 pixels wide, as at 400% zoom on a 1280 pixel screen.
   @positive @reflow
   Scenario Outline: The <page> screen reflows on a small phone
-    Given I use a "small phone" screen
-    And I am viewing the "<page>" screen
+    Given the user uses a "small phone" screen
+    And the user is viewing the "<page>" screen
     Then the screen should be usable
 
     Examples:
@@ -42,8 +42,8 @@ Feature: Responsive pages
 
   @positive @resize
   Scenario Outline: The <page> screen fits a <screen> screen
-    Given I use a "<screen>" screen
-    And I am viewing the "<page>" screen
+    Given the user uses a "<screen>" screen
+    And the user is viewing the "<page>" screen
     Then the screen should be usable
 
     Examples:
@@ -59,7 +59,7 @@ Feature: Responsive pages
   # centred on them touches no other target.
   @mobile @positive
   Scenario Outline: The <page> screen has tap targets of a usable size
-    Given I am viewing the "<page>" screen
+    Given the user is viewing the "<page>" screen
     Then every button and field should meet the minimum tap target size
 
     Examples:

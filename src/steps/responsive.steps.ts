@@ -13,7 +13,7 @@ const screens: Record<string, [number, number]> = {
 
 const minTargetSize = 24;
 
-Given('I use a {string} screen', async ({ layout }, name: string) => {
+Given('the user uses a {string} screen', async ({ layout }, name: string) => {
   const size = screens[name];
   if (!size) {
     throw new Error(`Unknown screen "${name}". Known screens: ${Object.keys(screens).join(', ')}`);
@@ -22,7 +22,7 @@ Given('I use a {string} screen', async ({ layout }, name: string) => {
 });
 
 Given(
-  'I am viewing the {string} screen',
+  'the user is viewing the {string} screen',
   async ({ loginPage, inventoryPage, cartPage, checkoutPage, addedItems, currentScreen }, name: string) => {
     const journey = { loginPage, inventoryPage, cartPage, checkoutPage, addedItems };
     const journeys: Record<string, () => Promise<void>> = {
@@ -76,7 +76,7 @@ Then(
       'checkout complete': checkoutPage.backToProductsButton,
     };
     const action = mainAction[currentScreen.name ?? ''];
-    expect(action, 'Use "I am viewing the ... screen" first').toBeDefined();
+    expect(action, 'Use "the user is viewing the ... screen" first').toBeDefined();
 
     expect(await layout.scrollsHorizontally(), 'Page scrolls horizontally').toBe(false);
     expect(await layout.controlsOutsideScreen(), 'Controls outside the screen').toEqual([]);
