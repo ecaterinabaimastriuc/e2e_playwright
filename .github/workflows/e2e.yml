@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 2 * * *' # 02:00 UTC every night, default branch only
   workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: Retake the Linux visual baselines instead of running the tests
+        type: boolean
+        default: false
   push:
     branches: [main, feature/github-actions-nightly]
 
@@ -25,6 +30,8 @@ jobs:
   typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      playwright-version: ${{ steps.playwright.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,25 +40,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # The e2e jobs run in the Playwright image with the same version, so screenshots stay stable.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
   e2e:
     needs: typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # The image already holds the browsers and fonts, so no browser install step is needed.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.typecheck.outputs.playwright-version }}-noble
+    # GitHub points HOME at a folder Firefox refuses to use inside the container.
+    env:
+      HOME: /root
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - project: chromium
-            browser: chromium
-          - project: firefox
-            browser: firefox
-          - project: webkit
-            browser: webkit
-          - project: mobile-chrome
-            browser: chromium
-          - project: mobile-safari
-            browser: webkit
+        project: [chromium, firefox, webkit, mobile-chrome, mobile-safari]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -59,18 +65,18 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The package servers occasionally answer 403 or stall, so give each install attempt 5 minutes
-      # and retry up to 3 times. Without the time limit a stalled download blocks the whole job.
-      - name: Install browser
-        run: |
-          for attempt in 1 2 3; do
-            timeout 300 npx playwright install --with-deps ${{ matrix.browser }} && exit 0
-            echo "Browser install failed or timed out (attempt $attempt of 3)"
-            sleep $((attempt * 15))
-          done
-          exit 1
-      # Visual baselines are Windows-only for now, so visual tests are skipped in CI.
-      - run: npx bddgen && npx playwright test --project=${{ matrix.project }} --grep-invert @visual
+      - name: Run tests
+        if: ${{ !inputs.update_snapshots }}
+        run: npx bddgen && npx playwright test --project=${{ matrix.project }}
+      - name: Retake visual baselines
+        if: ${{ inputs.update_snapshots }}
+        run: npx bddgen && npx playwright test --project=${{ matrix.project }} --grep @visual --update-snapshots=all
+      - uses: actions/upload-artifact@v7
+        if: ${{ inputs.update_snapshots }}
+        with:
+          name: linux-baselines-${{ matrix.project }}
+          path: snapshots/linux/${{ matrix.project }}/
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -79,3 +85,22 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # Tells the team what to do when a screenshot no longer matches its baseline.
+  visual-notice:
+    needs: e2e
+    if: ${{ failure() && !inputs.update_snapshots }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: playwright-report-*
+          path: artifacts
+      - run: node .github/scripts/visual-notice.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

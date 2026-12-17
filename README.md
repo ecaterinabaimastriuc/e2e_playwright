@@ -49,7 +49,7 @@ Projects: `chromium`, `firefox`, `webkit`, `mobile-chrome` (Pixel 7), `mobile-sa
 npm install
 npx playwright install
 Copy-Item .env.example .env   # then fill in the values
-npm run test:update-snapshots # visual baselines are local (git-ignored)
+npm run test:update-snapshots # Windows visual baselines are local (git-ignored); Linux ones live in snapshots/linux and are retaken in CI
 ```
 
 ### Run
@@ -69,7 +69,7 @@ npx playwright show-report
 
 ## CI
 
-[.github/workflows/e2e.yml](.github/workflows/e2e.yml) runs on GitHub Actions: nightly at 02:00 UTC, on every push to `main`, and manually (Actions tab, "Run workflow"). It typechecks, then runs one job per project (`chromium`, `firefox`, `webkit`, `mobile-chrome`, `mobile-safari`) on Ubuntu, with the `@visual` tests skipped because the baselines are Windows-only. The HTML report and failure traces are attached to each run as artifacts for 14 days.
+[.github/workflows/e2e.yml](.github/workflows/e2e.yml) runs on GitHub Actions: nightly at 02:00 UTC, on every push to `main`, and manually (Actions tab, "Run workflow"). It typechecks, then runs one job per project (`chromium`, `firefox`, `webkit`, `mobile-chrome`, `mobile-safari`) in the official Playwright container, whose version always matches the installed Playwright, including the `@visual` tests against the Linux baselines in `snapshots/linux/`. If a screenshot differs, a run summary and a commit comment say how to retake the baselines (Run workflow with `update_snapshots`). **After upgrading Playwright, retake the Linux baselines in the same change.** The HTML report and failure traces are attached to each run as artifacts for 14 days.
 
 Configuration comes from repository settings, not a `.env` file. Set these under Settings > Secrets and variables > Actions:
 

@@ -11,7 +11,7 @@ $b="$env:LOCALAPPDATA\Programs"; $env:Path="$b\MinGit\cmd;$b\gh\bin;$env:Path"; 
 ```
 
 1. New work: `git switch main`, then `git switch -c feature/<name>`.
-2. Commit only when the user asks. Stage with `git add -A`, check `git status --short`, and make sure `.env` and `snapshots/` are not included.
+2. Commit only when the user asks. Stage with `git add -A`, check `git status --short`, and make sure `.env` and `snapshots/win32/` are not included.
 3. Commit message ends with the trailer:
    `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`
 4. Push: `git push -u origin feature/<name>`. Authentication uses the gh credential helper (set up once with `gh auth setup-git`).
